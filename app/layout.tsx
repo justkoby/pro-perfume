@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Starter Project",
-  description: "A clean starting point for building your site.",
+  title: "Pro Perfume | Wear the mood. Own the moment.",
+  description: "Curated Arabian & Niche fragrances in Ghana. Discover your signature scent with Pro Perfume.",
   other: {
     "codex-preview": "development",
   },
