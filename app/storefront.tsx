@@ -19,6 +19,7 @@ export default function Storefront() {
   const [cart, setCart] = useState<Cart>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [filter, setFilter] = useState("All");
+  const [addedNotice, setAddedNotice] = useState<string | null>(null);
 
   useEffect(() => setCart(readCart()), []);
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function Storefront() {
     }
   }, [cart]);
 
-  const categories = ["All", "Floral", "Fresh", "Gourmand", "Woody", "Musk"];
+  const categories = ["All", "Floral", "Fresh", "Gourmand", "Woody"];
   const shown =
     filter === "All" ? products : products.filter((p) => p.family === filter);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
@@ -41,7 +42,7 @@ export default function Storefront() {
       .filter(([, qty]) => qty > 0)
       .map(([slug, qty]) => {
         const product = products.find((p) => p.slug === slug);
-        return product ? `• ${product.name} (${product.size}) × ${qty}` : "";
+        return product ? `• ${product.name} (${product.brand} - ${product.size}) × ${qty}` : "";
       })
       .filter(Boolean)
       .join("\n");
@@ -51,6 +52,13 @@ export default function Storefront() {
 
   const add = (slug: string) => {
     setCart((current) => ({ ...current, [slug]: (current[slug] || 0) + 1 }));
+    const prod = products.find((p) => p.slug === slug);
+    if (prod) {
+      setAddedNotice(`${prod.name} added to your bag`);
+      setTimeout(() => {
+        setAddedNotice((prev) => (prev === `${prod.name} added to your bag` ? null : prev));
+      }, 3000);
+    }
   };
 
   const change = (slug: string, amount: number) => {
@@ -80,13 +88,21 @@ export default function Storefront() {
         </button>
       </header>
 
+      {/* Toast Notification when adding item */}
+      {addedNotice && (
+        <div className="toast-notice">
+          <span>✦</span> {addedNotice}
+          <button onClick={() => setCartOpen(true)}>View Bag</button>
+        </div>
+      )}
+
       <section className="hero">
         <img src="/hero-landscape.png" alt="Pro Perfume fragrance collection" />
         <div className="hero-shade" />
         <div className="hero-copy">
           <p className="eyebrow">Your signature starts here</p>
           <h1>Wear the mood.<br />Own the moment.</h1>
-          <p>Distinctive scents selected to make every entrance memorable.</p>
+          <p>Distinctive Arabian & Niche scents selected to make every entrance memorable.</p>
           <a className="primary-button" href="#shop">Discover your scent <span>↘</span></a>
         </div>
         <div className="hero-note">Curated in Ghana <span>✦</span> Made for you</div>
@@ -97,7 +113,7 @@ export default function Storefront() {
           <p className="eyebrow">The fragrance edit</p>
           <h2>Find the one that feels like you.</h2>
         </div>
-        <p>From airy florals to deep, unforgettable oud, explore scents for every version of you.</p>
+        <p>From rich gourmands and fresh florals to deep, hypnotic oud, explore premium scents curated for you.</p>
       </section>
 
       <div className="filters" aria-label="Filter products">
@@ -122,12 +138,12 @@ export default function Storefront() {
             </Link>
             <div className="product-info">
               <Link href={`/product/${product.slug}`}>
-                <p>{product.family} · {product.size}</p>
+                <p>{product.brand} · {product.family} · {product.size}</p>
                 <h3>{product.name}</h3>
               </Link>
               <div>
                 <strong>{formatPrice(product.price)}</strong>
-                <button onClick={() => add(product.slug)} aria-label={`Add ${product.name} to bag`}>+</button>
+                <button onClick={() => add(product.slug)} aria-label={`Add ${product.name} to bag`} title="Add to bag">+</button>
               </div>
             </div>
           </article>
@@ -139,7 +155,7 @@ export default function Storefront() {
         <div>
           <p className="eyebrow">Scent, made personal</p>
           <h2>More than perfume.<br />It’s how they remember you.</h2>
-          <p>Pro Perfume brings you carefully selected fragrances for every mood, memory and milestone. Tell us what you love and we’ll help you find your match.</p>
+          <p>Pro Perfume brings you carefully selected authentic fragrances for every mood, memory and milestone. Tell us what you love and we’ll help you find your match.</p>
           <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello Pro Perfume 👋🏾 I need help choosing a fragrance.")}`} target="_blank" rel="noreferrer">
             Let us help you choose →
           </a>
@@ -147,7 +163,7 @@ export default function Storefront() {
       </section>
 
       <section className="assurance">
-        <div><span>01</span><h3>Easy ordering</h3><p>Choose your scent and complete your order on WhatsApp.</p></div>
+        <div><span>01</span><h3>Easy ordering</h3><p>Choose your scent and complete your order directly on WhatsApp.</p></div>
         <div><span>02</span><h3>Personal support</h3><p>Get recommendations from a real fragrance lover.</p></div>
         <div><span>03</span><h3>Delivery in Ghana</h3><p>Quick, convenient delivery arranged directly with you.</p></div>
       </section>
@@ -173,7 +189,7 @@ export default function Storefront() {
             return (
               <div className="cart-line" key={slug}>
                 <div className="mini-product"><div className="sprite" style={{ backgroundPosition: product.position }} /></div>
-                <div><p>{product.family} · {product.size}</p><h3>{product.name}</h3><strong>{formatPrice(product.price)}</strong><div className="quantity"><button onClick={() => change(slug, -1)}>−</button><span>{qty}</span><button onClick={() => change(slug, 1)}>+</button></div></div>
+                <div><p>{product.brand} · {product.size}</p><h3>{product.name}</h3><strong>{formatPrice(product.price)}</strong><div className="quantity"><button onClick={() => change(slug, -1)}>−</button><span>{qty}</span><button onClick={() => change(slug, 1)}>+</button></div></div>
               </div>
             );
           })}

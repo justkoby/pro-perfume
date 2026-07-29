@@ -6,16 +6,18 @@ import { formatPrice, Product, whatsappNumber } from "../../products";
 
 export default function ProductView({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
+  const [addedNotice, setAddedNotice] = useState<string | null>(null);
 
   const buyNow = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    `Hello Pro Perfume 👋🏾\n\nI would like to order:\n• ${product.name} (${product.size}) × ${quantity}\n\nPrice: ${formatPrice(product.price * quantity)}\n\nPlease confirm availability and delivery details.`
+    `Hello Pro Perfume 👋🏾\n\nI would like to order:\n• ${product.name} (${product.brand} - ${product.size}) × ${quantity}\n\nPrice: ${formatPrice(product.price * quantity)}\n\nPlease confirm availability and delivery details.`
   )}`;
 
   const addToBag = () => {
     const cart = JSON.parse(localStorage.getItem("pro-perfume-cart") || "{}");
     cart[product.slug] = (cart[product.slug] || 0) + quantity;
     localStorage.setItem("pro-perfume-cart", JSON.stringify(cart));
-    window.location.href = "/#shop";
+    setAddedNotice(`Added ${quantity} × ${product.name} to your bag`);
+    setTimeout(() => setAddedNotice(null), 3500);
   };
 
   return (
@@ -25,6 +27,14 @@ export default function ProductView({ product }: { product: Product }) {
         <Link href="/#shop" className="back-link">← Back to shop</Link>
         <Link href="/#shop" className="cart-button"><span>Shop</span><b>↗</b></Link>
       </header>
+
+      {addedNotice && (
+        <div className="toast-notice">
+          <span>✦</span> {addedNotice}
+          <Link href="/#shop">View Shop / Bag</Link>
+        </div>
+      )}
+
       <div className="detail-wrap">
         <section className="detail-visual">
           {product.badge && <span className="badge">{product.badge}</span>}
@@ -32,7 +42,7 @@ export default function ProductView({ product }: { product: Product }) {
           <p>Product image for demonstration</p>
         </section>
         <section className="detail-copy">
-          <p className="eyebrow">{product.family} fragrance · {product.size}</p>
+          <p className="eyebrow">{product.brand} · {product.family} · {product.size}</p>
           <h1>{product.name}</h1>
           <p className="detail-subtitle">{product.subtitle}</p>
           <strong className="detail-price">{formatPrice(product.price)}</strong>
