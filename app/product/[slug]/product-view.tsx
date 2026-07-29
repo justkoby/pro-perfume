@@ -38,8 +38,7 @@ export default function ProductView({ product }: { product: Product }) {
       <div className="detail-wrap">
         <section className="detail-visual">
           {product.badge && <span className="badge">{product.badge}</span>}
-          <div className="sprite" style={{ backgroundPosition: product.position }} />
-          <p>Product image for demonstration</p>
+          <img src={product.image} alt={product.name} className="product-img-element" />
         </section>
         <section className="detail-copy">
           <p className="eyebrow">{product.brand} · {product.family} · {product.size}</p>

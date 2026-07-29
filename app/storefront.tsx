@@ -133,7 +133,7 @@ export default function Storefront() {
           <article className="product-card" key={product.slug}>
             <Link href={`/product/${product.slug}`} className="product-image" aria-label={`View ${product.name}`}>
               {product.badge && <span className="badge">{product.badge}</span>}
-              <div className="sprite" style={{ backgroundPosition: product.position }} />
+              <img src={product.image} alt={product.name} className="product-img-element" />
               <span className="view-product">View scent ↗</span>
             </Link>
             <div className="product-info">
@@ -188,7 +188,7 @@ export default function Storefront() {
             if (!product) return null;
             return (
               <div className="cart-line" key={slug}>
-                <div className="mini-product"><div className="sprite" style={{ backgroundPosition: product.position }} /></div>
+                <div className="mini-product"><img src={product.image} alt={product.name} className="product-img-element" /></div>
                 <div><p>{product.brand} · {product.size}</p><h3>{product.name}</h3><strong>{formatPrice(product.price)}</strong><div className="quantity"><button onClick={() => change(slug, -1)}>−</button><span>{qty}</span><button onClick={() => change(slug, 1)}>+</button></div></div>
               </div>
             );
